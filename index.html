@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chi 7aja katsennak ✨</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{height:100vh;height:100dvh;overflow:hidden;background:#06040f;color:#fff;font-family:system-ui,sans-serif;text-align:center;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+#ui{position:fixed;left:0;right:0;bottom:9%;display:flex;flex-direction:column;align-items:center;gap:18px;padding:0 24px}
+#txt{font:300 22px/1.6 system-ui,sans-serif;max-width:340px;min-height:2em;text-shadow:0 0 18px #000}
+#txt span{display:inline-block;opacity:0;animation:up .7s forwards}
+@keyframes up{from{opacity:0;transform:translateY(18px);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+button,a{font:600 16px system-ui,sans-serif;color:#fff;background:#ffffff14;border:1px solid #ffffff55;border-radius:99px;padding:14px 30px;text-decoration:none;cursor:pointer}
+#hold{width:112px;height:112px;padding:0;border-radius:50%;background:radial-gradient(circle,#ff5fa2,#7b2ff7 70%);border:0;box-shadow:0 0 40px #c04cffaa;animation:beat 1.6s ease-in-out infinite}
+@keyframes beat{50%{box-shadow:0 0 80px #ff5fa2}}
+[hidden]{display:none!important}
+#cute{position:fixed;inset:0;pointer-events:none}
+#cute span{position:absolute;font-size:44px;animation:sway 2.6s ease-in-out infinite alternate;filter:drop-shadow(0 0 12px #ff8ac2aa)}
+@keyframes sway{from{transform:translateY(0) rotate(-10deg)}to{transform:translateY(-16px) rotate(10deg)}}
+#cake{font-size:84px;line-height:1;background:none;border:0;padding:0;position:relative}
+#flame{position:absolute;left:50%;top:-22px;transform:translateX(-50%);font-size:30px;animation:flick .25s infinite alternate}
+@keyframes flick{to{scale:1.15;rotate:6deg}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="cute" aria-hidden="true" hidden>
+<span style="left:6%;top:52%;font-size:76px">🧸</span><span style="right:6%;top:54%;font-size:56px;animation-delay:.8s">💐</span>
+<span style="left:4%;top:3%;animation-delay:.4s">🌷</span><span style="right:5%;top:3%;animation-delay:1.2s">🌸</span>
+<span style="left:5%;bottom:4%;animation-delay:1s">🌹</span><span style="right:5%;bottom:5%;animation-delay:.2s">🌻</span>
+</div>
+<div id="ui">
+<div id="txt" aria-live="polite"></div>
+<button id="hold">HOLD</button>
+<button id="cake" aria-label="Tfi chem3a" hidden><span id="flame">🔥</span>🧁</button>
+<button id="next" hidden>Next →</button>
+<a id="song" href="https://www.youtube.com/watch?v=zFbSAOZBVQU" target="_blank" rel="noopener" hidden>▶ Play our song</a>
+</div>
+<script>
+const $=i=>document.getElementById(i),cv=$('cv'),x=cv.getContext('2d');
+let W,H,dots=[],sparks=[],charge=0,holding=false,step=0,words='';
+const R=(a,b)=>a+Math.random()*(b-a);
+function size(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0);if(words)form(words)}
+function burst(px,py,n=90,hue=R(0,360),power=7){
+  for(let i=0;i<n;i++){const a=R(0,6.283),v=R(.5,power);sparks.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,h:hue+R(-25,25)})}
+}
+function form(s){
+  words=s;
+  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),lines=s.split(' ');
+  g.font='900 100px system-ui';
+  const f=Math.min(140,W*.88/Math.max(...lines.map(l=>g.measureText(l).width))*100);
+  g.font=`900 ${f}px system-ui`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';
+  lines.forEach((l,i)=>g.fillText(l,W/2,H*.32+(i-(lines.length-1)/2)*f*1.1));
+  const d=g.getImageData(0,0,W,H).data,pts=[],gap=W<600?4:6;
+  for(let y=0;y<H;y+=gap)for(let px=0;px<W;px+=gap)if(d[(y*W+px)*4+3]>128)pts.push([px,y]);
+  pts.sort(()=>Math.random()-.5);
+  dots.length=Math.min(dots.length,pts.length);
+  pts.forEach((p,i)=>{dots[i]=dots[i]||{x:W/2,y:H*.7,vx:R(-18,18),vy:R(-18,18)};dots[i].tx=p[0];dots[i].ty=p[1];dots[i].h=280+p[0]/W*110});
+}
+function say(s){$('txt').innerHTML=s.split(' ').map((w,i)=>`<span style="animation-delay:${.8+i*.12}s">${w}</span>`).join(' ')}
+const scenes=[
+ ['AMINA','Hada li 3reft ndir, mais 7awelt nsawb lik chi 7aja zwina ✨'],
+ ['HAPPY BIRTHDAY','Joyeux anniversaire ! Lyoum sma kamla dyalk.'],
+ ['18 ANS','18 ans! Mabrouk, nouvel âge w nouvelle année f d9a we7da.'],
+ ['NEW EPISODE',"Nssay chwiya Hob bila hodod w Taht l ard: l'héroïne lyoum hiya nti. Saison 18, épisode 1 🎬"],
+ ['WISH','Tmenay chi 7aja, w brek 3la l gâteau bach tfi chem3a.'],
+ ['AMINA','Mazal yalah t3arfna, mais franchement, ça me fait plaisir li tla9ina. Brek f sma ✨']
+];
+const WISH=4;
+function show(){
+  const s=scenes[step];form(s[0]);say(s[1]);
+  for(let i=0;i<4;i++)setTimeout(()=>burst(R(W*.1,W*.9),R(H*.08,H*.5)),i*220);
+  const last=step===scenes.length-1;
+  $('cake').hidden=step!==WISH;$('flame').hidden=false;$('next').hidden=step===WISH;
+  $('next').textContent=last?'↻ Replay':'Next →';$('song').hidden=!last;
+}
+const h=$('hold'),press=e=>{e.preventDefault();holding=true},stop=()=>holding=false;
+h.onpointerdown=press;addEventListener('pointerup',stop);addEventListener('pointercancel',stop);
+h.onkeydown=e=>{if(e.key===' '||e.key==='Enter')press(e)};h.onkeyup=stop;h.oncontextmenu=e=>e.preventDefault();
+h.style.touchAction='none';
+$('next').onclick=()=>{step=(step+1)%scenes.length;dots.forEach(d=>{d.vx=R(-22,22);d.vy=R(-22,22)});show()};
+$('cake').onclick=()=>{
+  if($('flame').hidden)return;$('flame').hidden=true;$('next').hidden=false;
+  say('Amin! Inchallah tt7a99 🤍');
+  for(let i=0;i<7;i++)setTimeout(()=>burst(R(W*.1,W*.9),R(H*.08,H*.55),110),i*200);
+};
+cv.onpointerdown=e=>{if(h.hidden&&!$('cute').hidden)burst(e.clientX,e.clientY,120)};
+const stars=Array.from({length:90},()=>[Math.random(),Math.random(),R(.4,1.6)]);
+function frame(t){
+  x.globalCompositeOperation='source-over';x.fillStyle='rgba(6,4,15,.28)';x.fillRect(0,0,W,H);
+  x.fillStyle='#fff';stars.forEach((s,i)=>{x.globalAlpha=.3+.3*Math.sin(t/600+i);x.fillRect(s[0]*W,s[1]*H,s[2],s[2])});x.globalAlpha=1;
+  x.globalCompositeOperation='lighter';
+  if(!h.hidden){
+    charge=holding?charge+1:Math.max(0,charge-2);
+    h.style.scale=1+charge/160;h.textContent=charge?Math.min(100,Math.round(charge/.8))+'%':'HOLD';
+    const r=h.getBoundingClientRect(),cx=r.x+r.width/2,cy=r.y+r.height/2;
+    if(charge&&Math.random()<.8)burst(cx,cy,3,R(280,340),3+charge/12);
+    if(charge>=80){h.hidden=true;$('cute').hidden=false;$('next').hidden=false;for(let i=0;i<6;i++)burst(cx,cy,110,R(0,360),16);show()}
+  }
+  for(const d of dots){
+    d.vx=(d.vx+(d.tx-d.x)*.012)*.88;d.vy=(d.vy+(d.ty-d.y)*.012)*.88;d.x+=d.vx;d.y+=d.vy;
+    x.fillStyle=`hsl(${d.h} 100% ${62+10*Math.sin(t/300+d.x/20)}%)`;x.fillRect(d.x,d.y,2.6,2.6);
+  }
+  sparks=sparks.filter(p=>p.l>0);
+  for(const p of sparks){p.vx*=.97;p.vy=p.vy*.97+.07;p.x+=p.vx;p.y+=p.vy;p.l-=.014;
+    x.fillStyle=`hsl(${p.h} 100% 65% / ${Math.max(p.l,0)})`;x.fillRect(p.x,p.y,3,3)}
+  if(step===scenes.length-1&&h.hidden&&Math.random()<.03)burst(R(0,W),R(0,H*.6));
+  requestAnimationFrame(frame);
+}
+// countdown until 1 Jan 2027, viewer's local time (#preview skips it)
+const OPEN=new Date(2027,0,1).getTime();let timer;
+function wait(){
+  const s=Math.ceil((OPEN-Date.now())/1000);
+  if(s<=0||location.hash==='#preview'){clearTimeout(timer);h.hidden=false;say('Amina... brek w khlli sbe3k.');return}
+  const p=n=>String(n).padStart(2,'0');
+  h.hidden=true;$('txt').innerHTML=`Chi 7aja kattsennak...<br><b style="font-size:34px">${Math.floor(s/86400)}j ${p(Math.floor(s/3600)%24)}:${p(Math.floor(s/60)%60)}:${p(s%60)}</b>`;
+  timer=setTimeout(wait,1000);
+}
+addEventListener('hashchange',wait);
+addEventListener('resize',size);size();wait();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
